@@ -1,8 +1,9 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123b75">
 <title>Pede Carambeí</title>
 <style>
@@ -12,18 +13,21 @@ header{background:#123b75;color:white;padding:25px 18px 30px;border-radius:0 0 2
 header h1{margin:0;font-size:27px}
 header p{margin:7px 0 0;color:#dce8ff}
 main{padding:18px;max-width:650px;margin:auto}
-.search{width:100%;padding:15px;border:0;border-radius:12px;margin:18px 0;font-size:16px;box-shadow:0 2px 8px #0001}
+.search{width:100%;padding:15px;border:0;border-radius:12px;margin:18px 0;font-size:16px}
 h2{font-size:20px;margin-top:22px}
 .card{background:white;border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 2px 9px #0000000c}
-.store{display:flex;align-items:center;gap:13px}
+.store{display:flex;align-items:center;gap:13px;cursor:pointer}
 .emoji{font-size:35px;background:#fff0df;padding:12px;border-radius:12px}
-.store h3{margin:0 0 5px}
-.store p{margin:0;color:#777;font-size:14px}
-.product{display:flex;justify-content:space-between;align-items:center}
-.price{color:#123b75;font-weight:bold;font-size:18px}
-button{background:#f58220;color:white;border:0;border-radius:10px;padding:11px 15px;font-weight:bold;font-size:14px}
+.store h3,.product h3{margin:0 0 5px}
+.store p,.product p{margin:4px 0;color:#777;font-size:14px}
+.product{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.price{color:#123b75;font-weight:bold;font-size:18px;margin-top:8px}
+button{background:#f58220;color:white;border:0;border-radius:10px;padding:11px 15px;font-weight:bold}
+button:disabled{opacity:.5}
 footer{position:sticky;bottom:0;background:white;padding:14px;text-align:center;box-shadow:0 -2px 10px #0001}
 footer button{width:100%;padding:15px;font-size:16px}
+.status{font-size:13px;color:#666;margin:10px 0}
+.hidden{display:none}
 </style>
 </head>
 <body>
@@ -31,36 +35,197 @@ footer button{width:100%;padding:15px;font-size:16px}
 <h1>🛵 Pede Carambeí</h1>
 <p>Seu pedido favorito, pertinho de você!</p>
 </header>
+
 <main>
-<input class="search" placeholder="🔎 Buscar restaurante ou produto">
+<input id="search" class="search" placeholder="🔎 Buscar restaurante ou produto">
+
+<p id="status" class="status">Carregando restaurantes...</p>
+
+<section id="storesSection">
 <h2>🍔 Restaurantes</h2>
-<div class="card store">
-<div class="emoji">🍬</div>
-<div>
-<h3>Doces da Nirca</h3>
-<p>Doces e sobremesas</p>
-<p>Consulte a entrega para seu bairro</p>
-</div>
-</div>
-<h2>⭐ Mais pedidos</h2>
-<div class="card product">
-<div>
-<h3>Palha Italiana</h3>
-<p>Docinho médio</p>
-<div class="price">R$ 5,00</div>
-</div>
-<button onclick="adicionar()">Adicionar</button>
-</div>
+<div id="stores"></div>
+</section>
+
+<section id="productsSection" class="hidden">
+<h2 id="productsTitle">Produtos</h2>
+<button onclick="showStores()">← Voltar aos restaurantes</button>
+<div id="products"></div>
+</section>
 </main>
+
 <footer>
-<button onclick="alert('Em breve: seu carrinho de compras!')">
-🛒 Meu carrinho
-</button>
+<button onclick="showCart()">🛒 Meu carrinho (<span id="count">0</span>)</button>
 </footer>
+
 <script>
-function adicionar(){
-alert("Palha Italiana adicionada ao carrinho!");
+const SUPABASE_URL = "https://zbdqmtacyupqcxmdhihd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_v7bnUHPCgrj55OII5FMRXg_4x3pDoTx";
+
+let stores = [];
+let products = [];
+let cart = [];
+let selectedStore = null;
+
+const statusBox = document.getElementById("status");
+
+async function getTable(table){
+  const response = await fetch(
+    `${SUPABASE_URL}/rest/v1/${table}?select=*`,
+    {
+      headers:{
+        apikey:SUPABASE_KEY,
+        Authorization:`Bearer ${SUPABASE_KEY}`
+      }
+    }
+  );
+  if(!response.ok) throw new Error("Erro ao consultar "+table);
+  return await response.json();
 }
+
+function field(obj,names){
+  for(const name of names){
+    if(obj[name] !== undefined && obj[name] !== null) return obj[name];
+  }
+  return "";
+}
+
+function money(value){
+  const number = Number(value);
+  return Number.isFinite(number)
+    ? number.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})
+    : "Consulte o preço";
+}
+
+function showStores(){
+  selectedStore = null;
+  document.getElementById("storesSection").classList.remove("hidden");
+  document.getElementById("productsSection").classList.add("hidden");
+}
+
+function renderStores(list){
+  const container = document.getElementById("stores");
+  container.innerHTML = "";
+
+  if(!list.length){
+    container.innerHTML = "<p>Nenhum restaurante encontrado.</p>";
+    return;
+  }
+
+  list.forEach(store=>{
+    const name = field(store,["name","store_name","nome"]) || "Restaurante";
+    const description = field(store,["description","category","description_text"]) || "Restaurante parceiro";
+    const status = String(field(store,["status","is_open"]) || "").toLowerCase();
+    const closed = status === "closed" || status === "false";
+    const card = document.createElement("div");
+    card.className = "card store";
+    card.innerHTML = `
+      <div class="emoji">🍽️</div>
+      <div>
+        <h3>${escapeHTML(name)}</h3>
+        <p>${escapeHTML(description)}</p>
+        <p>${closed ? "Fechado no momento" : "Consulte disponibilidade"}</p>
+      </div>`;
+    card.onclick = ()=>openStore(store);
+    container.appendChild(card);
+  });
+}
+
+function openStore(store){
+  selectedStore = store;
+  const id = field(store,["id","store_id"]);
+  const name = field(store,["name","store_name","nome"]) || "Restaurante";
+  document.getElementById("storesSection").classList.add("hidden");
+  document.getElementById("productsSection").classList.remove("hidden");
+  document.getElementById("productsTitle").textContent = "Produtos de "+name;
+
+  const related = products.filter(p=>{
+    const productStore = field(p,["store_id","storeId","restaurant_id"]);
+    return String(productStore) === String(id);
+  });
+
+  renderProducts(related.length ? related : products);
+}
+
+function renderProducts(list){
+  const container = document.getElementById("products");
+  container.innerHTML = "";
+
+  if(!list.length){
+    container.innerHTML = "<p>Nenhum produto cadastrado ainda.</p>";
+    return;
+  }
+
+  list.forEach(product=>{
+    const name = field(product,["name","product_name","title","nome"]) || "Produto";
+    const description = field(product,["description","details","descricao"]) || "";
+    const price = field(product,["price","unit_price","preco","value"]);
+    const card = document.createElement("div");
+    card.className = "card product";
+    card.innerHTML = `
+      <div>
+        <h3>${escapeHTML(name)}</h3>
+        <p>${escapeHTML(description)}</p>
+        <div class="price">${money(price)}</div>
+      </div>
+      <button>Adicionar</button>`;
+    card.querySelector("button").onclick = ()=>addToCart(product);
+    container.appendChild(card);
+  });
+}
+
+function addToCart(product){
+  cart.push(product);
+  document.getElementById("count").textContent = cart.length;
+  alert("Produto adicionado ao carrinho!");
+}
+
+function showCart(){
+  if(!cart.length){
+    alert("Seu carrinho está vazio.");
+    return;
+  }
+  const summary = cart.map(p=>
+    field(p,["name","product_name","title","nome"]) || "Produto"
+  ).join("\n");
+  alert("Seus produtos:\n"+summary+"\n\nA finalização dos pedidos será configurada na próxima etapa.");
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+document.getElementById("search").addEventListener("input",e=>{
+  const term = e.target.value.toLowerCase();
+  if(selectedStore){
+    renderProducts(products.filter(p=>
+      String(field(p,["name","product_name","title","nome"])).toLowerCase().includes(term)
+    ));
+  }else{
+    renderStores(stores.filter(s=>
+      String(field(s,["name","store_name","nome"])).toLowerCase().includes(term)
+    ));
+  }
+});
+
+async function start(){
+  try{
+    const results = await Promise.all([
+      getTable("stores"),
+      getTable("products")
+    ]);
+    stores = results[0];
+    products = results[1];
+    renderStores(stores);
+    statusBox.textContent = "Restaurantes e produtos carregados do banco de dados.";
+  }catch(error){
+    console.error(error);
+    statusBox.textContent = "Não foi possível carregar os dados. Vamos verificar as configurações do banco.";
+  }
+}
+
+start();
 </script>
 </body>
 </html>
