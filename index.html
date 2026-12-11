@@ -1,230 +1,269 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123b75">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1264d8">
 <title>Pede Carambeí</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#222}
-header{background:#123b75;color:white;padding:25px 18px 30px;border-radius:0 0 22px 22px}
-header h1{margin:0;font-size:27px}
-header p{margin:7px 0 0;color:#dce8ff}
-main{padding:18px;max-width:650px;margin:auto}
-.search{width:100%;padding:15px;border:0;border-radius:12px;margin:18px 0;font-size:16px}
-h2{font-size:20px;margin-top:22px}
-.card{background:white;border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 2px 9px #0000000c}
-.store{display:flex;align-items:center;gap:13px;cursor:pointer}
-.emoji{font-size:35px;background:#fff0df;padding:12px;border-radius:12px}
-.store h3,.product h3{margin:0 0 5px}
-.store p,.product p{margin:4px 0;color:#777;font-size:14px}
-.product{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.price{color:#123b75;font-weight:bold;font-size:18px;margin-top:8px}
-button{background:#f58220;color:white;border:0;border-radius:10px;padding:11px 15px;font-weight:bold}
-button:disabled{opacity:.5}
-footer{position:sticky;bottom:0;background:white;padding:14px;text-align:center;box-shadow:0 -2px 10px #0001}
-footer button{width:100%;padding:15px;font-size:16px}
-.status{font-size:13px;color:#666;margin:10px 0}
-.hidden{display:none}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fc;color:#17243a}
+header{background:linear-gradient(135deg,#0755c9,#1685ed);color:white;padding:25px 18px 30px;border-radius:0 0 25px 25px}
+.logo{font-size:27px;font-weight:900}
+.logo span{color:#ffb52e}
+header p{margin:7px 0 18px;color:#e5efff}
+.search{width:100%;padding:15px;border:0;border-radius:12px;font-size:15px;outline:none}
+.container{max-width:850px;margin:auto;padding:18px}
+.section-title{font-size:20px;font-weight:800;margin:22px 0 13px}
+.store{background:white;padding:15px;border-radius:15px;display:flex;align-items:center;gap:13px;box-shadow:0 3px 12px #0000000a}
+.store-icon{width:55px;height:55px;border-radius:14px;background:#e7f1ff;display:grid;place-items:center;font-size:28px}
+.store-info{flex:1}
+.store-info h3{margin:0 0 5px}
+.store-info p{margin:0;color:#718096;font-size:13px}
+.status{font-size:12px;color:#14834d;font-weight:bold}
+.product{background:white;border-radius:15px;padding:14px;margin-bottom:12px;display:flex;gap:13px;align-items:center;box-shadow:0 3px 12px #0000000a}
+.product-icon{width:75px;height:75px;border-radius:12px;background:#fff2df;display:grid;place-items:center;font-size:34px}
+.product-info{flex:1}
+.product-info h3{margin:0 0 6px;font-size:16px}
+.product-info p{font-size:13px;color:#718096;margin:0 0 8px}
+.price{font-weight:800;color:#075bc9;font-size:17px}
+.add{background:#1264d8;color:white;border:0;border-radius:10px;padding:11px 15px;font-weight:bold;font-size:16px}
+.add:active{transform:scale(.96)}
+.empty{background:white;padding:20px;border-radius:14px;color:#667085;text-align:center}
+.cartbar{position:fixed;bottom:15px;left:15px;right:15px;max-width:820px;margin:auto;background:#075bc9;color:white;border-radius:15px;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 5px 20px #0003;cursor:pointer}
+.cartbar button{border:0;background:#ffb52e;color:#17243a;font-weight:800;padding:11px 16px;border-radius:10px}
+footer{text-align:center;color:#8a96a8;font-size:12px;padding:30px 10px 100px}
+#message{font-size:12px;color:#718096;margin-top:12px}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:10;align-items:flex-end;justify-content:center}
+.modal-content{background:white;width:100%;max-width:600px;max-height:85vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px}
+.modal-content h2{margin-top:0}
+.modal-content input,.modal-content select{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #d8deea;border-radius:10px;font-size:15px}
+.modal-content button{padding:14px;border:0;border-radius:10px;background:#1264d8;color:white;font-weight:bold;width:100%;margin-top:8px}
+.close{background:#e9eef6!important;color:#26364d!important}
+.cart-line{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>🛵 Pede Carambeí</h1>
-<p>Seu pedido favorito, pertinho de você!</p>
+  <div class="logo">Pede <span>Carambeí</span></div>
+  <p>Seu pedido, pertinho de você! 🍔</p>
+  <input class="search" id="search" placeholder="Buscar restaurante ou produto..." oninput="render()">
 </header>
 
-<main>
-<input id="search" class="search" placeholder="🔎 Buscar restaurante ou produto">
+<main class="container">
+  <div class="section-title">Restaurantes</div>
+  <div id="stores"></div>
 
-<p id="status" class="status">Carregando restaurantes...</p>
-
-<section id="storesSection">
-<h2>🍔 Restaurantes</h2>
-<div id="stores"></div>
-</section>
-
-<section id="productsSection" class="hidden">
-<h2 id="productsTitle">Produtos</h2>
-<button onclick="showStores()">← Voltar aos restaurantes</button>
-<div id="products"></div>
-</section>
+  <div class="section-title">Cardápio</div>
+  <div id="products"></div>
+  <div id="message">Carregando cardápio...</div>
 </main>
 
 <footer>
-<button onclick="showCart()">🛒 Meu carrinho (<span id="count">0</span>)</button>
+  Pede Carambeí · Peça fácil, receba em casa.
 </footer>
+
+<div class="cartbar" onclick="openCart()">
+  <div>🛒 <span id="count">0</span> item(ns) · <strong id="total">R$ 0,00</strong></div>
+  <button>Ver carrinho</button>
+</div>
+
+<div class="modal" id="cartModal" onclick="if(event.target===this)closeCart()">
+  <div class="modal-content">
+    <h2>Seu pedido 🛒</h2>
+    <div id="cartItems"></div>
+    <h3 id="cartTotal">Total: R$ 0,00</h3>
+
+    <label>Como deseja receber?</label>
+    <select id="deliveryType" onchange="toggleAddress()">
+      <option value="delivery">Entrega</option>
+      <option value="pickup">Retirada no local</option>
+    </select>
+
+    <div id="addressBox">
+      <label>Seu endereço</label>
+      <input id="address" placeholder="Rua, número e bairro">
+      <label>Referência (opcional)</label>
+      <input id="reference" placeholder="Perto de...">
+    </div>
+
+    <button onclick="finishOrder()">Continuar pedido</button>
+    <button class="close" onclick="closeCart()">Voltar ao cardápio</button>
+  </div>
+</div>
 
 <script>
 const SUPABASE_URL = "https://zbdqmtacyupqcxmdhihd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_v7bnUHPCgrj55OII5FMRXg_4x3pDoTx";
 
-let stores = [];
-let products = [];
-let cart = [];
-let selectedStore = null;
+const DEMO_STORE = {
+  id:"demo-doces",
+  name:"Doces da Nirca",
+  status:"closed"
+};
 
-const statusBox = document.getElementById("status");
+const DEMO_PRODUCTS = [{
+  id:"demo-palha",
+  store_id:"demo-doces",
+  name:"Palha Italiana",
+  description:"Deliciosa palha italiana, tamanho médio.",
+  price:5
+}];
 
-async function getTable(table){
-  const response = await fetch(
-    `${SUPABASE_URL}/rest/v1/${table}?select=*`,
-    {
-      headers:{
-        apikey:SUPABASE_KEY,
-        Authorization:`Bearer ${SUPABASE_KEY}`
-      }
-    }
-  );
-  if(!response.ok) throw new Error("Erro ao consultar "+table);
-  return await response.json();
-}
+let stores=[];
+let products=[];
+let cart=[];
 
-function field(obj,names){
-  for(const name of names){
-    if(obj[name] !== undefined && obj[name] !== null) return obj[name];
-  }
-  return "";
-}
-
-function money(value){
-  const number = Number(value);
-  return Number.isFinite(number)
-    ? number.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})
-    : "Consulte o preço";
-}
-
-function showStores(){
-  selectedStore = null;
-  document.getElementById("storesSection").classList.remove("hidden");
-  document.getElementById("productsSection").classList.add("hidden");
-}
-
-function renderStores(list){
-  const container = document.getElementById("stores");
-  container.innerHTML = "";
-
-  if(!list.length){
-    container.innerHTML = "<p>Nenhum restaurante encontrado.</p>";
-    return;
-  }
-
-  list.forEach(store=>{
-    const name = field(store,["name","store_name","nome"]) || "Restaurante";
-    const description = field(store,["description","category","description_text"]) || "Restaurante parceiro";
-    const status = String(field(store,["status","is_open"]) || "").toLowerCase();
-    const closed = status === "closed" || status === "false";
-    const card = document.createElement("div");
-    card.className = "card store";
-    card.innerHTML = `
-      <div class="emoji">🍽️</div>
-      <div>
-        <h3>${escapeHTML(name)}</h3>
-        <p>${escapeHTML(description)}</p>
-        <p>${closed ? "Fechado no momento" : "Consulte disponibilidade"}</p>
-      </div>`;
-    card.onclick = ()=>openStore(store);
-    container.appendChild(card);
-  });
-}
-
-function openStore(store){
-  selectedStore = store;
-  const id = field(store,["id","store_id"]);
-  const name = field(store,["name","store_name","nome"]) || "Restaurante";
-  document.getElementById("storesSection").classList.add("hidden");
-  document.getElementById("productsSection").classList.remove("hidden");
-  document.getElementById("productsTitle").textContent = "Produtos de "+name;
-
-  const related = products.filter(p=>{
-    const productStore = field(p,["store_id","storeId","restaurant_id"]);
-    return String(productStore) === String(id);
-  });
-
-  renderProducts(related.length ? related : products);
-}
-
-function renderProducts(list){
-  const container = document.getElementById("products");
-  container.innerHTML = "";
-
-  if(!list.length){
-    container.innerHTML = "<p>Nenhum produto cadastrado ainda.</p>";
-    return;
-  }
-
-  list.forEach(product=>{
-    const name = field(product,["name","product_name","title","nome"]) || "Produto";
-    const description = field(product,["description","details","descricao"]) || "";
-    const price = field(product,["price","unit_price","preco","value"]);
-    const card = document.createElement("div");
-    card.className = "card product";
-    card.innerHTML = `
-      <div>
-        <h3>${escapeHTML(name)}</h3>
-        <p>${escapeHTML(description)}</p>
-        <div class="price">${money(price)}</div>
-      </div>
-      <button>Adicionar</button>`;
-    card.querySelector("button").onclick = ()=>addToCart(product);
-    container.appendChild(card);
-  });
-}
-
-function addToCart(product){
-  cart.push(product);
-  document.getElementById("count").textContent = cart.length;
-  alert("Produto adicionado ao carrinho!");
-}
-
-function showCart(){
-  if(!cart.length){
-    alert("Seu carrinho está vazio.");
-    return;
-  }
-  const summary = cart.map(p=>
-    field(p,["name","product_name","title","nome"]) || "Produto"
-  ).join("\n");
-  alert("Seus produtos:\n"+summary+"\n\nA finalização dos pedidos será configurada na próxima etapa.");
-}
-
-function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
-}
-
-document.getElementById("search").addEventListener("input",e=>{
-  const term = e.target.value.toLowerCase();
-  if(selectedStore){
-    renderProducts(products.filter(p=>
-      String(field(p,["name","product_name","title","nome"])).toLowerCase().includes(term)
-    ));
-  }else{
-    renderStores(stores.filter(s=>
-      String(field(s,["name","store_name","nome"])).toLowerCase().includes(term)
-    ));
-  }
+const money = value => Number(value || 0).toLocaleString("pt-BR",{
+  style:"currency",currency:"BRL"
 });
 
-async function start(){
-  try{
-    const results = await Promise.all([
-      getTable("stores"),
-      getTable("products")
-    ]);
-    stores = results[0];
-    products = results[1];
-    renderStores(stores);
-    statusBox.textContent = "Restaurantes e produtos carregados do banco de dados.";
-  }catch(error){
-    console.error(error);
-    statusBox.textContent = "Não foi possível carregar os dados. Vamos verificar as configurações do banco.";
-  }
+async function api(path){
+  const response = await fetch(SUPABASE_URL+"/rest/v1/"+path,{
+    headers:{
+      "apikey":SUPABASE_KEY,
+      "Authorization":"Bearer "+SUPABASE_KEY
+    }
+  });
+  if(!response.ok) throw new Error("Erro Supabase: "+response.status);
+  return response.json();
 }
 
-start();
+async function loadData(){
+  const message=document.getElementById("message");
+  try{
+    const resultStores=await api("stores?select=*&order=name.asc");
+    const resultProducts=await api("products?select=*&order=name.asc");
+
+    stores=resultStores;
+    products=resultProducts;
+
+    if(!stores.length){
+      stores=[DEMO_STORE];
+      products=DEMO_PRODUCTS;
+      message.textContent="Nenhum restaurante cadastrado no banco. Exibindo demonstração.";
+    }else if(!products.length){
+      message.textContent="Restaurantes encontrados, mas ainda não há produtos cadastrados.";
+    }else{
+      message.textContent="Cardápio atualizado.";
+    }
+  }catch(error){
+    console.error(error);
+    stores=[DEMO_STORE];
+    products=DEMO_PRODUCTS;
+    message.textContent="Não foi possível conectar ao banco. Exibindo cardápio de demonstração.";
+  }
+  render();
+}
+
+function render(){
+  const term=document.getElementById("search").value.toLowerCase();
+
+  const visibleStores=stores.filter(s=>
+    String(s.name||"").toLowerCase().includes(term)
+  );
+
+  document.getElementById("stores").innerHTML=visibleStores.length
+    ? visibleStores.map(s=>`
+      <div class="store">
+        <div class="store-icon">🍽️</div>
+        <div class="store-info">
+          <h3>${safe(s.name)}</h3>
+          <p>Restaurante parceiro</p>
+          <span class="status">${s.status==="open"?"● Aberto":"● Consulte disponibilidade"}</span>
+        </div>
+      </div>
+    `).join("")
+    : '<div class="empty">Nenhum restaurante encontrado.</div>';
+
+  const visibleProducts=products.filter(p=>
+    String(p.name||"").toLowerCase().includes(term) ||
+    String(p.description||"").toLowerCase().includes(term)
+  );
+
+  document.getElementById("products").innerHTML=visibleProducts.length
+    ? visibleProducts.map(p=>`
+      <div class="product">
+        <div class="product-icon">🍫</div>
+        <div class="product-info">
+          <h3>${safe(p.name)}</h3>
+          <p>${safe(p.description||"Produto delicioso!")}</p>
+          <div class="price">${money(p.price)}</div>
+        </div>
+        <button class="add" onclick="addToCart('${safeAttr(p.id)}')">+</button>
+      </div>
+    `).join("")
+    : '<div class="empty">Nenhum produto encontrado.</div>';
+
+  updateCart();
+}
+
+function safe(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+function safeAttr(value){
+  return String(value??"").replace(/[^a-zA-Z0-9_-]/g,"");
+}
+
+function addToCart(id){
+  const product=products.find(p=>String(p.id)===String(id));
+  if(!product)return;
+  const existing=cart.find(i=>String(i.id)===String(id));
+  if(existing)existing.qty++;
+  else cart.push({...product,qty:1});
+  updateCart();
+}
+
+function updateCart(){
+  const count=cart.reduce((sum,item)=>sum+item.qty,0);
+  const total=cart.reduce((sum,item)=>sum+Number(item.price)*item.qty,0);
+  document.getElementById("count").textContent=count;
+  document.getElementById("total").textContent=money(total);
+  document.getElementById("cartTotal").textContent="Total: "+money(total);
+}
+
+function openCart(){
+  document.getElementById("cartModal").style.display="flex";
+  const box=document.getElementById("cartItems");
+  box.innerHTML=cart.length?cart.map(i=>`
+    <div class="cart-line">
+      <span>${safe(i.name)} × ${i.qty}</span>
+      <strong>${money(i.price*i.qty)}</strong>
+    </div>
+  `).join(""):'<div class="empty">Seu carrinho está vazio.</div>';
+  updateCart();
+}
+
+function closeCart(){
+  document.getElementById("cartModal").style.display="none";
+}
+
+function toggleAddress(){
+  document.getElementById("addressBox").style.display=
+    document.getElementById("deliveryType").value==="delivery"?"block":"none";
+}
+
+function finishOrder(){
+  if(!cart.length){
+    alert("Adicione um produto ao carrinho primeiro.");
+    return;
+  }
+  const type=document.getElementById("deliveryType").value;
+  const address=document.getElementById("address").value.trim();
+  if(type==="delivery"&&!address){
+    alert("Informe seu endereço de entrega.");
+    return;
+  }
+  alert("Seu carrinho está pronto! A finalização e o envio ao restaurante pelo WhatsApp serão configurados na próxima etapa.");
+}
+
+loadData();
 </script>
 </body>
 </html>
